@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+    <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/default.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/highlightjs/highlightjs-gdscript@master/dist/gdscript.min.js"></script> -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-gdscript.min.js"></script>
+
+    <!-- <script>
+        hljs.highlightAll();
+    </script> -->
+
+    <link rel="stylesheet" href="../main.css">
+    <script src="../projects.js"></script>
+    <!-- <script src="../headers.js"></script> -->
+</head>
+<body>
+    <h1>Platform</h1>
+    <project-step>Crie um novo projeto e crie duas cenas: uma para representar o jogador e outra para representar as plataformas. Ambas as cenas devem ter um nó raiz do tipo <strong>Area2D</strong> e filhos dos tipos <strong>Sprite2D</strong> e <strong>CollisionShape2D</strong>.</project-step>
+    <project-step>Escolha livremente os assets para os sprites dos dois objetos. Neste exemplo, usaremos o ícone da Godot, já disponível por padrão no projeto.</project-step>
+    <project-step>Crie uma terceira cena com um nó raiz do tipo <strong>Node</strong>. Esta será a cena principal do jogo.</project-step>
+    <project-step>Escolha uma imagem de fundo para representar o cenário do jogo. Neste exemplo, usaremos a imagem disponível em <a href="https://opengameart.org/content/bevouliin-free-mountain-game-background">https://opengameart.org/content/bevouliin-free-mountain-game-background</a>.</project-step>
+    <project-step>Inclua a imagem como um nó do tipo <strong>Sprite2D</strong> na cena principal, ou use um nó do tipo <strong>TextureRect</strong>. Qualquer uma das opções servirá neste exemplo.</project-step>
+    <project-step step-figure="platforms.png" step-figure-caption="Cena criada com um cenário de fundo, um jogador e algumas plataformas">Na cena principal, instancie a cena do jogador e algumas cópias da cena da plataforma. Posicione-os na cena conforme preferir.</project-step>
+    <project-step step-figure="mainSceneHierarchy.png" step-figure-caption="Hierarquia de nós da cena principal">Adicione na cena principal um nó do tipo <strong>Camera2D</strong>. A hierarquia de nós deve ficar como na figura abaixo.</project-step>
+    <project-step step-figure="camera.png" step-figure-caption="Visão da câmera antes do alinhamento dos objetos">Por padrão, a câmera está configurada para ter a origem do sistema de coordenadas como o centro (opção "Drag Center" da propriedade <strong>Anchor Mode</strong>). Você pode mover o fundo e os elementos para se alinharem com a câmera, ou mover a câmera para se alinhar com os demais elementos. Neste caso não há necessidade disso, pois posicionaremos a câmera em tempo de execução.</project-step>
+    <project-step step-figure="cameraLimits.png" step-figure-caption="Câmera limitada ao tamanho do cenário (observe os contornos amarelos)">Na propriedade <strong>Limit</strong> da câmera, mude os limites Left, Top, Right e Bottom de forma a envolverem o retângulo do cenário. Você verá isso como linhas amarelas na visão 2D do editor.</project-step>
+
+    <section>
+        <h3>Movimentação do jogador</h3>
+        <project-step>No nó raiz da cena do jogador, adicione um novo script.</project-step>
+        <project-step>
+            Crie as seguintes variáveis para o jogador:
+            <project-code>
+@export var x_speed: float
+@export var jump: float
+
+var ground: float
+var y_speed: float
+var on_air: bool
+var player_base: float
+            </project-code>
+        </project-step>
+        <project-step>
+            Na função <code class="language-gdscript">_ready</code>, defina o chão como sendo a altura inicial do jogador (definida no editor) e inicialize as demais variáveis.
+            <project-code>
+func _ready() -> void:
+	ground = position.y
+	player_base = ground
+	on_air = false
+	y_speed = 0
+            </project-code>
+        </project-step>
+        <project-step>
+            Na função <code class="language-gdscript">_physics_process</code>, o jogador deve se mover horizontalmente e eventualmente pular. Crie ações correspondentes no Mapa de Entrada do projeto para poder capturar a entrada do usuário.
+            <project-code>
+func _physics_process(delta: float) -> void:
+	var dx = Input.get_axis("move_left", "move_right")
+	
+	y_speed += gravity * delta
+	translate(Vector2(x_speed * dx, y_speed) * delta)
+	
+	if position.y > player_base:
+		position.y = player_base
+		on_air = false
+	
+	if Input.is_action_just_pressed("jump") and not on_air:
+		y_speed = -jump
+		on_air = true
+            </project-code>
+        </project-step>
+    </section>
+    <section>
+        <h3>Colisão com as plataformas</h3>
+        <project-step>
+            Conecte o sinal <code class="language-gdscript">area_entered</code> e verifique se o jogador está colidindo com a plataforma por cima (ou seja, ele está caindo sobre a plataforma). Para isso, a velocidade vertical do jogador é verificada.
+            <project-code>
+func _on_area_entered(area: Area2D) -> void:
+	if y_speed >= 0:
+		y_speed = 0
+		on_air = false
+		player_base = area.position.y
+            </project-code>
+        </project-step>
+        <project-step>
+            Conecte o sinal <code class="language-gdscript">area_exited</code> para mudar a base do jogador toda vez que ele sair de uma plataforma.
+            <project-code>
+func _on_area_exited(area: Area2D) -> void:
+	on_air = true
+	player_base = ground
+            </project-code>
+        </project-step>
+        <project-step step-figure="playerSpriteRepositioned.png" step-figure-caption="Sprite do jogador reposicionado para que a base coincida com a origem do sistema de coordenadas">Para que a colisão fique natural, ajuste a posição do sprite e da geometria de colisão na cena do jogador, de modo a alinhar a base do sprite com a origem do sistema de coordenadas. Alternativamente, você pode computar o deslocamento a ser aplicado no jogador após a colisão (metade da altura do jogador + metade da altura da plataforma).</project-step>
+    </section>
+
+    <section>
+        <h3>Movimentação da câmera</h3>
+        <project-step>Na cena principal, adicione um script diretamente ao nó da câmera.</project-step>
+        <project-step>Defina uma variável <code class="language-gdscript">@export</code> do tipo <strong>Node2D</strong> para guardar uma referência para o objeto a ser seguido pela câmera (no caso, o jogador).</project-step>
+        <project-step>Na função <code class="language-gdscript">_process</code>, atualize a coordenada x da posição da câmera com a coordenada x da posição do objeto seguido.</project-step>
+        <project-step>Por fim, associe o objeto do jogador instanciado à variável exportada pelo script da câmera.</project-step>
+    </section>
+
+    <section>
+        <h3>Exercícios</h3>
+        <ol>
+            <li>A câmera está seguindo o jogador continuamente. Implemente uma opção para que a câmera mova livremente em um scroll contínuo, independente do jogador.</li>
+            <li>Implemente uma nova forma de movimentação da câmera, em que ela é deslocada por seções de tamanho fixo. Neste modo, a câmera deve ficar parada até que o jogador saia do campo de visão</li>
+            <li>Implemente uma variação da movimentação do exercício anterior, em que o deslocamento da câmera é feito de forma suavizada, ao invés de uma transição brusca.</li>
+            <li>Implemente um modo de movimentação da câmera em que ela segue o jogador não só horizontalmente, mas também verticalmente.</li>
+            <li>Implemente uma variação do exercício anterior em que a câmera só se desloca verticalmente quando o jogador muda a sua base (ou seja, quando ele aterrissa em uma plataforma após o pulo).</li>
+            <li>Implemente um modo de movimentação da câmera em que o jogador é sempre posicionado de forma a ter um maior campo de visão do espaço para onde ele está se movimentando, ou seja, se o jogador estiver caminhando para a direita, ele deve estar posicionado mais à esquerda em relação à câmera.</li>
+            <li>Implemente uma mecânica para permitir ao jogador olhar uma determinada distância à frente (sem se movimentar) ao pressionar uma tecla.</li>
+            <li>Implemente um modo em que que a câmera aumenta ou diminui o zoom à medida que o jogador se afasta do centro da fase.</li>
+            <li>Implemente uma câmera que siga o jogador, mas introduza um pequeno lag no movimento.</li>
+        </ol>
+    </section>
+
+    <section>
+        <h3>Usando CharacterBody2D</h3>
+        <project-step>Para tratar a colisão com as plataformas, o nó <strong>CharacterBody2D</strong> é mais indicado do que o <strong>Area2D</strong>. Duplique a cena do jogador (na seção de assets, clique com o botão direito sobre "player.tscn") e altere o tipo do nó raiz da cena duplicada para <strong>CharacterBody2D</strong>.</project-step>
+        <project-step>Adicione um novo script a esse nó raiz e, no momento da criação do script, escolha o modelo "CharacterBody2D: Basic Movement".</project-step>
+        <project-step>Usando um <strong>CharacterBody2D</strong>, será necessário adicionar uma geometria de colisão ao chão do cenário para que a colisão seja detectada. Assim, na cena principal, adicione um novo nó do tipo <strong>CollisionShape2D</strong> e adicione um retângulo de colisão envolvendo todo o chão do cenário.</project-step>
+        <project-step>A geometria de colisão precisa estar vinculada a um objeto que herde de <strong>CollisionObject2D</strong>. Como o cenário é estático, crie um nó do tipo <strong>StaticBody2D</strong> e coloque o nó de colisão como seu filho.</project-step>
+        <project-step>Na cena principal, substitua o objeto jogador por uma instância da cena que usa o <strong>CharacterBody2D</strong>.</project-step>
+        <project-step>Para colidir com as plataformas, estas também não podem ser <strong>Area2D</strong>. Altere o tipo do nó raiz da cena da plataforma para <strong>StaticBody2D</strong>.</project-step>
+        <project-step>Para permitir que o jogador pule por baixo da plataforma, marque a opção <strong>One Way Collision</strong> no nó da geometria de colisão da cena da plataforma.</project-step>
+    </section>
+
+    <section>
+        <h3>Paralaxe</h3>
+        <project-step>Adicione um novo nó filho do tipo <strong>Node2D</strong> à raiz da cena principal. Dê a esse nó o nome de "Parallax". Este nó servirá apenas para organizar os elementos do efeito de paralaxe.</project-step>
+        <project-step>Como filho do nó criado no passo anterior, adicione um nó do tipo <strong>Parallax2D</strong>.</project-step>
+        <project-step>Coloque o nó que representa o cenário de fundo como filho do <strong>Parallax2D</strong>.</project-step>
+        <project-step>Para obter o efeito de paralaxe, precisamos de uma imagem quebrada em camadas. Caso esteja usando o pacote de imagens sugerido no início do passo-a-passo, mude a imagem de fundo para a imagem da camada do céu.</project-step>
+        <project-step>No nó <strong>Parallax2D</strong>, altere a propriedade <strong>Scroll Scale</strong> para 0.1 e coloque o x da propriedade <strong>Repeat Size</strong> correspondente ao tamanho em pixels do seu cenário (considerando qualquer escala que porventura tenha sido aplicada).</project-step>
+        <project-step>Como queremos que o seu se mova continuamente, mude o x da propriedade <strong>Autoscroll</strong> para um valor desejado.</project-step>
+        <project-step>Duplique o nó <strong>Parallax2D</strong> (incluindo o seu nó filho) duas vezes, e ajuste as camadas dos dois novos nós utilizando as imagens da montanha e do chão. Configure os parâmetros de paralaxe de forma similar, mas com valores distintos para <strong>Scroll Scale</strong>. Como estas camadas se moverão junto com o personagem, não deve haver <strong>Autoscroll</strong>.</project-step>
+    </section>
+
+    <hr>
+    <footer>
+        <a href="../bullet/bullet.html" class="previous">Anterior</a><a href="../projects.html">Lista de projetos</a><a href="#"  class="next disabled">Próximo</a>
+    </footer>
+
+</body>
+</html>
