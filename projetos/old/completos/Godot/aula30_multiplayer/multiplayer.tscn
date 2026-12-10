@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://dlj8mf4at0r6c"]
+[gd_scene format=3 uid="uid://dlj8mf4at0r6c"]
 
 [ext_resource type="PackedScene" uid="uid://dmucbpqisd24s" path="res://player.tscn" id="1_o4y1c"]
 [ext_resource type="Script" uid="uid://ydfly05qok0c" path="res://multiplayer.gd" id="1_wktud"]
@@ -17,27 +17,27 @@ size = Vector2(5, 5)
 
 [sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_a2sb0"]
 
-[node name="Multiplayer" type="Node"]
+[node name="Multiplayer" type="Node" unique_id=483787156]
 script = ExtResource("1_wktud")
 player_scene = ExtResource("1_o4y1c")
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=2040500191]
 transform = Transform3D(1, 0, 0, 0, -0.082008116, 0.9966317, 0, -0.9966317, -0.082008116, 0, 0, 0)
 
-[node name="Camera3D" type="Camera3D" parent="."]
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1825515775]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2728528, 3.5170133)
 environment = SubResource("Environment_wktud")
 
-[node name="StaticBody3D" type="StaticBody3D" parent="."]
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=188496682]
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D" unique_id=1575633676]
 mesh = SubResource("PlaneMesh_a2sb0")
 skeleton = NodePath("../..")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1957074215]
 shape = SubResource("WorldBoundaryShape3D_a2sb0")
 
-[node name="Overlay" type="Control" parent="."]
+[node name="Overlay" type="Control" parent="." unique_id=350585936]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -45,7 +45,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="ColorRect" type="ColorRect" parent="Overlay"]
+[node name="ColorRect" type="ColorRect" parent="Overlay" unique_id=73880714]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -54,7 +54,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0.70980394, 0.7137255, 0.7137255)
 
-[node name="Host" type="Button" parent="Overlay"]
+[node name="Host" type="Button" parent="Overlay" unique_id=1726144192]
 layout_mode = 0
 offset_left = 355.0
 offset_top = 283.0
@@ -62,7 +62,7 @@ offset_right = 475.0
 offset_bottom = 314.0
 text = "Host"
 
-[node name="Join" type="Button" parent="Overlay"]
+[node name="Join" type="Button" parent="Overlay" unique_id=1987664891]
 layout_mode = 0
 offset_left = 522.0
 offset_top = 282.0
@@ -70,17 +70,13 @@ offset_right = 642.0
 offset_bottom = 313.0
 text = "Join"
 
-[node name="Start" type="Button" parent="Overlay"]
+[node name="Start" type="Button" parent="Overlay" unique_id=2037251549]
 layout_mode = 0
 offset_left = 683.0
 offset_top = 281.0
 offset_right = 803.0
 offset_bottom = 312.0
 text = "Start"
-
-[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="."]
-_spawnable_scenes = PackedStringArray("uid://dmucbpqisd24s")
-spawn_path = NodePath("..")
 
 [connection signal="pressed" from="Overlay/Host" to="." method="_on_host_pressed"]
 [connection signal="pressed" from="Overlay/Join" to="." method="_on_join_pressed"]

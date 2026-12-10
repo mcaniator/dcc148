@@ -15,26 +15,25 @@ func _ready() -> void:
 	multiplayer.connection_failed.connect(_on_connected_fail)
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
 	
-	$MultiplayerSpawner.set_spawn_function(spawner)
+	#$MultiplayerSpawner.set_spawn_function(spawner)
 
-@rpc("any_peer", "call_local")
+@rpc("authority", "call_local")
 func start_game() -> void:
 	print("Starting...")
 	
 	$Overlay.visible = false
 	
-	#$MultiplayerSpawner.spawn([])
-	
-	#print("Player ID ", multiplayer.get_unique_id(), ": ", connected_players.size())
-	#for id in connected_players:
-		#var rand_pos = Vector3(randf_range(-2, 2), 0, randf_range(2, 2))
-		#add_player.rpc(id, rand_pos)
+	print("Player ID ", multiplayer.get_unique_id(), ": ", connected_players.size())
+	for id in connected_players:
+		print("Connected: ", id)
+		var rand_pos = Vector3(randf_range(-2, 2), 0, randf_range(2, 2))
+		add_player.rpc(id, rand_pos)
 	
 @rpc("any_peer", "call_local")
 func broadcast_to_server(id: int):
 	connected_players.append(id)
 
-@rpc("any_peer", "call_local")
+@rpc("authority", "call_local")
 func add_player(id: int, rand_pos: Vector3) -> void:
 	if not multiplayer.is_server():
 		connected_players.append(id)
@@ -49,7 +48,7 @@ func spawner() -> Node:
 
 func _on_player_connected(id: int) -> void:
 	print("Player connected with ID ", id)
-	#broadcast_to_server.rpc_id(1, id)
+	broadcast_to_server.rpc_id(1, id)
 
 func _on_player_disconnected(id: int) -> void:
 	print("Player ID ", id, " disconnected")

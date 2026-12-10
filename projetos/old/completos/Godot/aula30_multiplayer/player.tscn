@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://dmucbpqisd24s"]
+[gd_scene format=3 uid="uid://dmucbpqisd24s"]
 
 [ext_resource type="Script" uid="uid://ddmvakllt2ron" path="res://player.gd" id="1_4flbx"]
 
@@ -14,16 +14,16 @@ properties/0/path = NodePath(".:position")
 properties/0/spawn = true
 properties/0/replication_mode = 1
 
-[node name="Player" type="CharacterBody3D"]
+[node name="Player" type="CharacterBody3D" unique_id=2006378809]
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 0, 0, 0)
 script = ExtResource("1_4flbx")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=19155051]
 mesh = SubResource("CapsuleMesh_sh265")
 surface_material_override/0 = SubResource("StandardMaterial3D_sh265")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1925024345]
 shape = SubResource("CapsuleShape3D_sh265")
 
-[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1714327899]
 replication_config = SubResource("SceneReplicationConfig_4flbx")
